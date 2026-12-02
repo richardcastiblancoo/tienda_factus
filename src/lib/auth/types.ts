@@ -5,7 +5,12 @@ export type AuthUser = {
   id: string;
   email: string | null;
   name: string | null;
+  /** Foto de la cuenta (Google vía Clerk). */
+  imageUrl: string | null;
+  /** Quién emite la sesión: Supabase (email), Clerk (google) o el modo demo. */
   provider: AuthProviderKind;
+  /** Cómo entró el usuario, también en modo demo. */
+  method: 'email' | 'google';
 };
 
 export type SignUpResult = { needsEmailConfirmation: boolean };
@@ -28,6 +33,7 @@ export type ClerkSnapshot = {
   userId: string | null;
   email: string | null;
   name: string | null;
+  imageUrl: string | null;
 };
 
 export type ClerkActions = {

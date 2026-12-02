@@ -3,14 +3,18 @@ import { router, type Href } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { InvoiceRow } from '@/components/rows';
 import { colors, radius, space } from '@/components/theme';
 import { Badge, Card, SectionTitle, styles as ui, type IconName } from '@/components/ui';
+import { useAuthSession } from '@/lib/auth/AuthProvider';
 import { useData } from '@/lib/data/DataProvider';
 import { isSameDay, isSameMonth, money, qty } from '@/lib/format';
 
 export default function HomeScreen() {
-  const { store, invoices, products, suppliers, refresh } = useData();
+  const { user } = useAuthSession();
+  const { store, invoices, products, suppliers, refresh, avatarUrl, displayName } = useData();
+  const firstName = displayName?.split(' ')[0];
 
   const stats = useMemo(() => {
     const paid = invoices.filter((i) => i.status === 'pagada');
@@ -39,9 +43,17 @@ export default function HomeScreen() {
       contentContainerStyle={ui.screenContent}
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={colors.primary} />}
     >
-      <View>
-        <Text style={s.greeting}>{store?.name}</Text>
-        <Text style={s.date}>{today()}</Text>
+      <View style={s.header}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.hello}>Hola{firstName ? `, ${firstName}` : ''} 👋</Text>
+          <Text style={s.greeting} numberOfLines={1}>
+            {store?.name}
+          </Text>
+          <Text style={s.date}>{today()}</Text>
+        </View>
+        <Pressable onPress={() => router.push('/cuenta')} accessibilityRole="button" accessibilityLabel="Ver mi cuenta">
+          <Avatar uri={avatarUrl} name={displayName} email={user?.email} size={52} />
+        </Pressable>
       </View>
 
       <View style={s.hero}>
@@ -152,6 +164,8 @@ function Stat({
 }
 
 const s = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  hello: { fontSize: 14, fontWeight: '700', color: colors.primary },
   greeting: { fontSize: 24, fontWeight: '800', color: colors.text },
   date: { fontSize: 14, color: colors.muted },
   hero: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: space(5), gap: space(1) },

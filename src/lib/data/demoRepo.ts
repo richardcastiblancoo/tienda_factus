@@ -2,9 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 
 import { round2, splitLine } from './invoiceMath';
-import type { Invoice, InvoiceItem, Product, Repo, Store, Supplier } from './types';
+import type { Invoice, InvoiceItem, Product, Profile, Repo, Store, Supplier } from './types';
 
 type DemoDb = {
+  profile: Profile | null;
   store: Store | null;
   suppliers: Supplier[];
   products: Product[];
@@ -12,7 +13,7 @@ type DemoDb = {
   items: InvoiceItem[];
 };
 
-const empty = (): DemoDb => ({ store: null, suppliers: [], products: [], invoices: [], items: [] });
+const empty = (): DemoDb => ({ profile: null, store: null, suppliers: [], products: [], invoices: [], items: [] });
 const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name, 'es');
 
 /** Modo demo: misma interfaz que Supabase, pero guardado en el dispositivo (por usuario). */
@@ -35,6 +36,28 @@ export function createDemoRepo(userId: string): Repo {
   const now = () => new Date().toISOString();
 
   return {
+    syncProfile: (input) =>
+      mutate((data) => {
+        const prev = data.profile;
+        data.profile = {
+          id: userId,
+          created_at: prev?.created_at ?? now(),
+          updated_at: now(),
+          avatar_url: prev?.avatar_url ?? null,
+          ...input,
+          full_name: prev?.full_name ?? input.full_name,
+        };
+        return data.profile;
+      }),
+    updateProfile: (patch) =>
+      mutate((data) => {
+        if (!data.profile) throw new Error('No hay perfil.');
+        data.profile = { ...data.profile, ...patch, updated_at: now() };
+        return data.profile;
+      }),
+    // En modo demo la foto se guarda como data URI en el dispositivo.
+    uploadAvatar: async ({ base64, mimeType }) => `data:${mimeType};base64,${base64}`,
+
     async getStore() {
       return (await load()).store;
     },

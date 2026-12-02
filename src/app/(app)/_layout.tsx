@@ -19,6 +19,7 @@ export default function AppLayout() {
       <Stack.Screen name="producto/[id]" options={{ title: 'Producto' }} />
       <Stack.Screen name="proveedor/[id]" options={{ title: 'Proveedor' }} />
       <Stack.Screen name="tienda" options={{ title: 'Datos de la tienda' }} />
+      <Stack.Screen name="perfil" options={{ title: 'Mi perfil' }} />
     </Stack>
   );
 }

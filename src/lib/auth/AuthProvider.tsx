@@ -40,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     userId: null,
     email: null,
     name: null,
+    imageUrl: null,
   });
   const clerkActions = useRef<ClerkActions | null>(null);
 
@@ -58,7 +59,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!env.isDemo) return;
     AsyncStorage.getItem(DEMO_SESSION_KEY)
-      .then((raw) => setDemoUser(raw ? (JSON.parse(raw) as AuthUser) : null))
+      .then((raw) => {
+        if (!raw) return setDemoUser(null);
+        const saved = JSON.parse(raw) as Partial<AuthUser> & { id: string };
+        // Sesiones demo guardadas antes de existir foto/método.
+        setDemoUser({
+          email: null,
+          name: null,
+          imageUrl: null,
+          provider: 'demo',
+          method: saved.id === 'demo_google' ? 'google' : 'email',
+          ...saved,
+        });
+      })
       .finally(() => setDemoReady(true));
   }, []);
 
@@ -71,15 +84,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user: AuthUser | null = useMemo(() => {
     if (env.isDemo) return demoUser;
     if (clerk.isSignedIn && clerk.userId) {
-      return { id: clerk.userId, email: clerk.email, name: clerk.name, provider: 'google' };
+      return {
+        id: clerk.userId,
+        email: clerk.email,
+        name: clerk.name,
+        imageUrl: clerk.imageUrl,
+        provider: 'google',
+        method: 'google',
+      };
     }
     if (session) {
-      const meta = session.user.user_metadata as { full_name?: string } | undefined;
+      const meta = session.user.user_metadata as { full_name?: string; avatar_url?: string } | undefined;
       return {
         id: session.user.id,
         email: session.user.email ?? null,
         name: meta?.full_name ?? null,
+        imageUrl: meta?.avatar_url ?? null,
         provider: 'email',
+        method: 'email',
       };
     }
     return null;
@@ -99,7 +121,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithEmail = useCallback(
     async (email: string, password: string) => {
       if (env.isDemo) {
-        await saveDemoUser({ id: demoIdFor(email), email: email.trim(), name: null, provider: 'demo' });
+        await saveDemoUser({
+          id: demoIdFor(email),
+          email: email.trim(),
+          name: null,
+          imageUrl: null,
+          provider: 'demo',
+          method: 'email',
+        });
         return;
       }
       const { error } = await supabaseAuth!.auth.signInWithPassword({ email: email.trim(), password });
@@ -111,7 +140,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUpWithEmail = useCallback(
     async (name: string, email: string, password: string) => {
       if (env.isDemo) {
-        await saveDemoUser({ id: demoIdFor(email), email: email.trim(), name: name.trim(), provider: 'demo' });
+        await saveDemoUser({
+          id: demoIdFor(email),
+          email: email.trim(),
+          name: name.trim(),
+          imageUrl: null,
+          provider: 'demo',
+          method: 'email',
+        });
         return { needsEmailConfirmation: false };
       }
       const { data, error } = await supabaseAuth!.auth.signUp({
@@ -128,7 +164,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     if (env.isDemo) {
-      await saveDemoUser({ id: 'demo_google', email: 'tendero@gmail.com', name: 'Tendero Demo', provider: 'demo' });
+      await saveDemoUser({
+        id: 'demo_google',
+        email: 'tendero@gmail.com',
+        name: 'Tendero Demo',
+        imageUrl: null,
+        provider: 'demo',
+        method: 'google',
+      });
       return;
     }
     if (!clerkActions.current) {

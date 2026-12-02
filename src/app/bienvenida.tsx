@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/Avatar';
 import { StoreForm } from '@/components/StoreForm';
 import { colors, radius, space } from '@/components/theme';
 import { Button, Card, Screen, type IconName } from '@/components/ui';
@@ -17,13 +18,14 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 /** Se muestra justo después de crear la cuenta, hasta que el tendero configure su tienda. */
 export default function WelcomeScreen() {
   const { user, signOut } = useAuthSession();
-  const { saveStore } = useData();
-  const firstName = user?.name?.split(' ')[0];
+  const { saveStore, avatarUrl, displayName } = useData();
+  const firstName = displayName?.split(' ')[0];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen contentStyle={{ maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={s.hero}>
+          <Avatar uri={avatarUrl} name={displayName} email={user?.email} size={64} style={{ marginBottom: space(2) }} />
           <Text style={s.hello}>¡Hola{firstName ? `, ${firstName}` : ''}! 👋</Text>
           <Text style={s.title}>Configuremos tu tienda</Text>
           <Text style={s.subtitle}>Con esto tendrás todo lo necesario para empezar a vender.</Text>
@@ -45,7 +47,7 @@ export default function WelcomeScreen() {
 
         <Card>
           <Text style={s.cardTitle}>Datos de tu negocio</Text>
-          <StoreForm defaultOwnerName={user?.name} submitLabel="Empezar a vender" onSubmit={saveStore} />
+          <StoreForm defaultOwnerName={displayName} submitLabel="Empezar a vender" onSubmit={saveStore} />
         </Card>
 
         <Button title="Usar otra cuenta" variant="ghost" onPress={signOut} />

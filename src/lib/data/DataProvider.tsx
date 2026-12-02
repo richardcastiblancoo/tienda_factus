@@ -7,8 +7,12 @@ import { createSupabaseRepo } from './supabaseRepo';
 import type {
   Invoice,
   NewInvoiceInput,
+  PickedImage,
   Product,
   ProductInput,
+  Profile,
+  ProfilePatch,
+  ProfileSync,
   Repo,
   Store,
   StoreInput,
@@ -32,8 +36,15 @@ type DataContextValue = {
   suppliers: Supplier[];
   products: Product[];
   invoices: Invoice[];
+  /** Perfil guardado en la base de datos (puede tardar un instante en llegar). */
+  profile: Profile | null;
+  /** Foto a mostrar: la subida por el usuario, la de Google o ninguna. */
+  avatarUrl: string | null;
+  displayName: string | null;
   repo: Repo | null;
   refresh: () => Promise<void>;
+  updateProfile: (patch: ProfilePatch) => Promise<void>;
+  changeAvatar: (image: PickedImage) => Promise<void>;
   saveStore: (input: StoreInput) => Promise<void>;
   saveSupplier: (input: SupplierInput, id?: string) => Promise<Supplier>;
   deleteSupplier: (id: string) => Promise<void>;
@@ -63,11 +74,37 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const repo = useMemo<Repo | null>(() => {
     if (!userId) return null;
-    return isDemo ? createDemoRepo(userId) : createSupabaseRepo(db!);
+    return isDemo ? createDemoRepo(userId) : createSupabaseRepo(db!, userId);
   }, [userId, isDemo]);
 
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [failure, setFailure] = useState<{ repo: Repo; message: string } | null>(null);
+  const [profileState, setProfileState] = useState<{ repo: Repo; profile: Profile } | null>(null);
+
+  // Datos de la sesión que se copian al perfil (nombre, correo y foto de Google).
+  const email = user?.email ?? null;
+  const name = user?.name ?? null;
+  const method = user?.method ?? 'email';
+  const imageUrl = user?.imageUrl ?? null;
+  const syncInput = useMemo<ProfileSync>(
+    () => ({ email, full_name: name, provider: method, provider_avatar_url: imageUrl }),
+    [email, name, method, imageUrl],
+  );
+
+  useEffect(() => {
+    if (!repo) return;
+    let active = true;
+    repo
+      .syncProfile(syncInput)
+      .then((profile) => {
+        if (active) setProfileState({ repo, profile });
+      })
+      // Sin perfil la app sigue funcionando con los datos de la sesión.
+      .catch((e: unknown) => console.warn('No se pudo sincronizar el perfil:', message(e)));
+    return () => {
+      active = false;
+    };
+  }, [repo, syncInput]);
 
   useEffect(() => {
     if (!repo) return;
@@ -88,6 +125,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const current = snapshot && snapshot.repo === repo ? snapshot : null;
   const currentFailure = failure && failure.repo === repo ? failure : null;
   const status: DataContextValue['status'] = !repo ? 'idle' : current ? 'ready' : currentFailure ? 'error' : 'loading';
+  const profile = profileState && profileState.repo === repo ? profileState.profile : null;
 
   const refresh = useCallback(async () => {
     if (!repo) return;
@@ -117,8 +155,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
     suppliers: current?.suppliers ?? [],
     products: current?.products ?? [],
     invoices: current?.invoices ?? [],
+    profile,
+    avatarUrl: profile?.avatar_url ?? profile?.provider_avatar_url ?? imageUrl,
+    displayName: profile?.full_name ?? name,
     repo,
     refresh,
+    updateProfile: async (changes) => {
+      const r = requireRepo();
+      setProfileState({ repo: r, profile: await r.updateProfile(changes) });
+    },
+    changeAvatar: async (image) => {
+      const r = requireRepo();
+      const url = await r.uploadAvatar(image);
+      setProfileState({ repo: r, profile: await r.updateProfile({ avatar_url: url }) });
+    },
     saveStore: async (input) => {
       patch({ store: await requireRepo().saveStore(input) });
     },

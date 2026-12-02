@@ -21,10 +21,12 @@ export function ClerkBridge({ onChange, actionsRef }: Props) {
   const userId = user?.id ?? null;
   const email = user?.primaryEmailAddress?.emailAddress ?? null;
   const name = user?.fullName ?? user?.firstName ?? null;
+  // Con Google, Clerk trae la foto de la cuenta; si no hay foto real, usamos las iniciales.
+  const imageUrl = user?.hasImage ? user.imageUrl : null;
 
   useEffect(() => {
-    onChange({ isLoaded, isSignedIn: Boolean(isSignedIn), userId, email, name });
-  }, [isLoaded, isSignedIn, userId, email, name, onChange]);
+    onChange({ isLoaded, isSignedIn: Boolean(isSignedIn), userId, email, name, imageUrl });
+  }, [isLoaded, isSignedIn, userId, email, name, imageUrl, onChange]);
 
   useEffect(() => {
     actionsRef.current = {

@@ -1,16 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ProfileHeader } from '@/components/ProfileHeader';
 import { colors, space } from '@/components/theme';
-import { Badge, Button, Card, Screen, confirmAction } from '@/components/ui';
+import { Button, Card, Screen, confirmAction, type IconName } from '@/components/ui';
 import { useAuthSession } from '@/lib/auth/AuthProvider';
 import { useData } from '@/lib/data/DataProvider';
 
-const PROVIDER_LABEL = { email: 'Correo (Supabase)', google: 'Google (Clerk)', demo: 'Modo demo' } as const;
-
 export default function AccountScreen() {
-  const { user, signOut, isDemo } = useAuthSession();
+  const { signOut, isDemo } = useAuthSession();
   const { store } = useData();
 
   const onSignOut = async () => {
@@ -19,24 +18,19 @@ export default function AccountScreen() {
 
   return (
     <Screen>
-      <Card style={{ alignItems: 'center' }}>
-        <View style={s.avatar}>
-          <Text style={s.avatarText}>{(user?.name ?? user?.email ?? '?').slice(0, 1).toUpperCase()}</Text>
-        </View>
-        <Text style={s.name}>{user?.name ?? 'Tendero'}</Text>
-        <Text style={s.email}>{user?.email}</Text>
-        {user ? <Badge text={PROVIDER_LABEL[user.provider]} tone="success" /> : null}
+      <Card style={{ paddingVertical: space(6) }}>
+        <ProfileHeader />
       </Card>
 
-      <Card>
-        <Pressable style={s.row} onPress={() => router.push('/tienda')} accessibilityRole="button">
-          <Ionicons name="storefront-outline" size={22} color={colors.primary} />
-          <View style={{ flex: 1 }}>
-            <Text style={s.rowTitle}>{store?.name}</Text>
-            <Text style={s.rowSub}>{[store?.nit && `NIT ${store.nit}`, store?.address].filter(Boolean).join(' · ') || 'Datos de la tienda'}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-        </Pressable>
+      <Card style={{ gap: 0, paddingVertical: space(1) }}>
+        <Row icon="person-outline" title="Mi perfil" subtitle="Nombre y foto" href="/perfil" />
+        <View style={s.divider} />
+        <Row
+          icon="storefront-outline"
+          title={store?.name ?? 'Mi tienda'}
+          subtitle={[store?.nit && `NIT ${store.nit}`, store?.address].filter(Boolean).join(' · ') || 'Datos de la tienda'}
+          href="/tienda"
+        />
       </Card>
 
       {isDemo ? (
@@ -53,19 +47,28 @@ export default function AccountScreen() {
   );
 }
 
+function Row({ icon, title, subtitle, href }: { icon: IconName; title: string; subtitle: string; href: Href }) {
+  return (
+    <Pressable
+      style={({ pressed }) => [s.row, pressed && { opacity: 0.7 }]}
+      onPress={() => router.push(href)}
+      accessibilityRole="button"
+    >
+      <Ionicons name={icon} size={22} color={colors.primary} />
+      <View style={{ flex: 1 }}>
+        <Text style={s.rowTitle}>{title}</Text>
+        <Text style={s.rowSub} numberOfLines={1}>
+          {subtitle}
+        </Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+    </Pressable>
+  );
+}
+
 const s = StyleSheet.create({
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { color: '#fff', fontSize: 30, fontWeight: '800' },
-  name: { fontSize: 20, fontWeight: '800', color: colors.text },
-  email: { fontSize: 14, color: colors.muted, marginTop: -space(2) },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3) },
   rowTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   rowSub: { fontSize: 13, color: colors.muted },
+  divider: { height: 1, backgroundColor: colors.border },
 });

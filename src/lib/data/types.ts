@@ -1,3 +1,29 @@
+export type Profile = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  /** Foto subida por el usuario (Storage). */
+  avatar_url: string | null;
+  /** Foto de la cuenta de Google (Clerk). */
+  provider_avatar_url: string | null;
+  provider: 'email' | 'google';
+  created_at: string;
+  updated_at: string;
+};
+
+/** Datos que llegan del inicio de sesión y se copian al perfil. */
+export type ProfileSync = {
+  email: string | null;
+  full_name: string | null;
+  provider: 'email' | 'google';
+  provider_avatar_url: string | null;
+};
+
+export type ProfilePatch = Partial<Pick<Profile, 'full_name' | 'avatar_url'>>;
+
+/** Imagen elegida por el usuario, lista para subir. */
+export type PickedImage = { base64: string; mimeType: string };
+
 export type Store = {
   owner_id: string;
   name: string;
@@ -82,6 +108,11 @@ export type NewInvoiceInput = {
 
 /** Lo que cada fuente de datos (Supabase o demo) debe implementar. */
 export interface Repo {
+  /** Crea el perfil si no existe y actualiza correo, proveedor y foto de Google. */
+  syncProfile(input: ProfileSync): Promise<Profile>;
+  updateProfile(patch: ProfilePatch): Promise<Profile>;
+  /** Sube la foto (base64 + tipo de imagen) y devuelve la URL para mostrarla. */
+  uploadAvatar(image: PickedImage): Promise<string>;
   getStore(): Promise<Store | null>;
   saveStore(input: StoreInput): Promise<Store>;
   listSuppliers(): Promise<Supplier[]>;

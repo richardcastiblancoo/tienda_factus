@@ -21,14 +21,21 @@ npx expo start          # pulsa w (web), a (Android) o i (iOS) / escanea el QR c
 
 1. Copia `.env.example` a `.env.local` y llena las claves.
 2. **Supabase**
-   - En *SQL Editor*, ejecuta todo [`supabase/schema.sql`](supabase/schema.sql) (tablas, RLS y las funciones `create_invoice` / `void_invoice`).
+   - En *SQL Editor*, ejecuta todo [`supabase/schema.sql`](supabase/schema.sql): tablas, RLS, las funciones `create_invoice` / `void_invoice`, la tabla `profiles` y el bucket `avatars` para las fotos de perfil. (En el proyecto `tienda_factus` ya está aplicado como la migración `caja_clara_schema`.)
    - *Authentication → Sign In / Providers → Email*: decide si exiges confirmar el correo (la app muestra "Revisa tu correo" cuando hace falta).
 3. **Clerk (Google)**
    - En Clerk: *Configure → SSO connections* → activa **Google**.
    - En Clerk: abre <https://dashboard.clerk.com/setup/supabase> y activa la integración con Supabase (añade el claim `role: authenticated` al token).
    - En Supabase: *Authentication → Sign In / Providers → Third-Party Auth* → **Add provider → Clerk** con el dominio de tu instancia de Clerk.
-   - En Clerk: *Native applications* → añade la redirección `cajaclara://sso-callback` (y para web `http://localhost:8081/sso-callback`).
+   - En Clerk: *Native applications* → añade la redirección `cajaclara://sso-callback` (y para web `http://localhost:8081/sso-callback`). En Expo Go la redirección es `exp://<IP-de-tu-PC>:<puerto>/--/sso-callback`.
+   - Copia la *Publishable key* de Clerk en `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`.
 4. Reinicia con `npx expo start --clear`.
+
+## Perfil y foto
+
+- Al entrar, la app crea o actualiza tu fila en `profiles` (nombre, correo, proveedor y la foto de Google que entrega Clerk).
+- En **Cuenta** o **Mi perfil** tocas la foto para subir otra: se guarda en Storage (`avatars/<tu-id>/avatar.jpg`) y solo tú puedes escribir en tu carpeta.
+- Foto que se muestra: la que subiste → la de Google → tus iniciales.
 
 ## Estructura
 
@@ -40,6 +47,8 @@ src/app/                 rutas (Expo Router)
   (app)/factura/         nueva y detalle (compartir / anular)
   (app)/producto/[id]    crear/editar (id = "nuevo" para crear)
   (app)/proveedor/[id]
+  (app)/perfil.tsx       nombre y foto del tendero
+src/components/Avatar.tsx, ProfileHeader.tsx   foto y datos del usuario
 src/lib/auth/            AuthProvider (Supabase + Clerk + demo)
 src/lib/data/            repositorios Supabase y demo con la misma interfaz
 supabase/schema.sql      esquema, RLS y funciones
