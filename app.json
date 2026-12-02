@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "caja-clara",
+    "name": "Caja Clara",
     "slug": "caja-clara",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,16 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "@clerk/expo",
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "scheme": "cajaclara"
   }
 }

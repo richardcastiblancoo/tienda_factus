@@ -1,0 +1,56 @@
+import './polyfills';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
+import { AppState, Platform } from 'react-native';
+
+import { env } from './env';
+
+/**
+ * Dos clientes:
+ * - `supabaseAuth`: Supabase Auth (registro e inicio de sesión con correo y contraseña).
+ * - `db`: lee y escribe datos. En cada petición manda el JWT de quien esté conectado:
+ *   el de Supabase (correo) o el de Clerk (Google). Las políticas RLS usan su `sub`.
+ *
+ * Se separan porque supabase-js no deja usar `supabase.auth` cuando se pasa `accessToken`.
+ */
+
+type TokenGetter = () => Promise<string | null>;
+let currentTokenGetter: TokenGetter = async () => null;
+
+/** El AuthProvider indica de dónde sale el JWT del usuario actual. */
+export function setAccessTokenGetter(getter: TokenGetter) {
+  currentTokenGetter = getter;
+}
+
+function makeAuthClient(): SupabaseClient | null {
+  if (env.isDemo) return null;
+  const client = createClient(env.supabaseUrl, env.supabaseKey, {
+    auth: {
+      storage: AsyncStorage,
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: false,
+      lock: processLock,
+    },
+  });
+
+  // En el teléfono, renovar el token solo mientras la app está en primer plano.
+  if (Platform.OS !== 'web') {
+    AppState.addEventListener('change', (state) => {
+      if (state === 'active') client.auth.startAutoRefresh();
+      else client.auth.stopAutoRefresh();
+    });
+  }
+  return client;
+}
+
+function makeDbClient(): SupabaseClient | null {
+  if (env.isDemo) return null;
+  return createClient(env.supabaseUrl, env.supabaseKey, {
+    accessToken: () => currentTokenGetter(),
+  });
+}
+
+export const supabaseAuth = makeAuthClient();
+export const db = makeDbClient();
