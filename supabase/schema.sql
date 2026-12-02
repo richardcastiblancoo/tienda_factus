@@ -1,5 +1,5 @@
 -- =====================================================================
--- Caja Clara · Esquema de base de datos para Supabase
+-- Tienda Factus · Esquema de base de datos para Supabase
 -- Ejecuta este archivo completo en: Supabase > SQL Editor > New query
 -- (en el proyecto tienda_factus ya está aplicado como migración "caja_clara_schema").
 --

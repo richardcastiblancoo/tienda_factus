@@ -33,7 +33,7 @@ export function printReceipt(invoice: InvoiceWithItems, store: Store | null): bo
   .total td { font-size: 16px; font-weight: 700; }
   .void { text-align: center; font-weight: 700; border: 2px solid #000; padding: 4px; margin-top: 8px; }
 </style></head><body>
-  <h1>${escape(store?.name ?? 'Caja Clara')}</h1>
+  <h1>${escape(store?.name ?? 'Tienda Factus')}</h1>
   ${store?.nit ? `<div class="c">NIT ${escape(store.nit)}</div>` : ''}
   ${store?.address ? `<div class="c">${escape(store.address)}</div>` : ''}
   ${store?.phone ? `<div class="c">Tel. ${escape(store.phone)}</div>` : ''}

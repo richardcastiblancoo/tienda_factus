@@ -1,3 +1,4 @@
+import Head from 'expo-router/head';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -51,6 +52,9 @@ export default function RegisterScreen() {
 
   return (
     <AuthShell title="Crea tu cuenta" subtitle="Factura, controla tu inventario y tus proveedores.">
+      <Head>
+        <title>Crear cuenta gratis · Tienda Factus</title>
+      </Head>
       <GoogleButton />
       <Divider text="o regístrate con tu correo" />
       <Field label="Tu nombre" value={name} onChangeText={setName} placeholder="Ej: María Gómez" autoComplete="name" />

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+
+    <!-- SEO básico -->
+    <title>Tienda Factus · Facturación, inventario y proveedores para tu tienda</title>
+    <meta
+      name="description"
+      content="Tienda Factus es la app para tenderos: crea facturas con IVA en segundos, lee códigos de barras con el celular, controla tu inventario y tus proveedores. Funciona en celular y computador."
+    />
+    <meta
+      name="keywords"
+      content="facturación, factura, tienda, tendero, inventario, proveedores, código de barras, punto de venta, POS, IVA, Colombia"
+    />
+    <meta name="application-name" content="Tienda Factus" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://tienda-factus.vercel.app/" />
+
+    <!-- Colores del navegador (claro / oscuro) -->
+    <meta name="theme-color" content="#0E7A5F" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1210" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Íconos e instalación como app (PWA) -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Factus" />
+
+    <!-- Vista previa al compartir (WhatsApp, Facebook, LinkedIn…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tienda Factus" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content="https://tienda-factus.vercel.app/" />
+    <meta property="og:title" content="Tienda Factus · Facturación e inventario para tu tienda" />
+    <meta
+      property="og:description"
+      content="Factura con IVA en segundos, escanea códigos de barras y controla tu inventario y proveedores desde el celular o el computador."
+    />
+    <meta property="og:image" content="https://tienda-factus.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tienda Factus: facturación, inventario y proveedores para tu tienda" />
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tienda Factus · Facturación e inventario para tu tienda" />
+    <meta
+      name="twitter:description"
+      content="Factura con IVA en segundos, escanea códigos de barras y controla tu inventario y proveedores."
+    />
+    <meta name="twitter:image" content="https://tienda-factus.vercel.app/og-image.png" />
+
+    <!-- Datos estructurados para buscadores -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Tienda Factus",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "inLanguage": "es",
+        "url": "https://tienda-factus.vercel.app/",
+        "image": "https://tienda-factus.vercel.app/og-image.png",
+        "description": "App para tenderos: facturación con IVA, lector de códigos de barras, inventario y proveedores."
+      }
+    </script>
+
+    <!-- Reset recomendado por react-native-web + fondo sin destellos blancos -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background-color: #f4f6f5;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #0b1210;
+        }
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      .no-js {
+        font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        max-width: 640px;
+        margin: 48px auto;
+        padding: 0 20px;
+        color: #14201c;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Contenido visible sin JavaScript (también lo leen los buscadores) -->
+    <noscript>
+      <main class="no-js">
+        <h1>Tienda Factus</h1>
+        <p>
+          La app para tenderos: crea facturas con IVA en segundos, lee el código de barras de tus productos con la
+          cámara del celular o un lector USB, controla tu inventario y guarda tus proveedores.
+        </p>
+        <ul>
+          <li>Facturación con IVA incluido (0 %, 5 % y 19 %) y cálculo de vueltas.</li>
+          <li>Inventario que se descuenta solo y avisos de productos por agotarse.</li>
+          <li>Proveedores, perfil con foto y tema claro u oscuro.</li>
+        </ul>
+        <p><strong>Activa JavaScript en tu navegador para usar la app.</strong></p>
+      </main>
+    </noscript>
+    <div id="root"></div>
+  </body>
+</html>

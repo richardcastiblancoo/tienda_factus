@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthSession } from '@/lib/auth/AuthProvider';
 import { useLayout } from '@/lib/useLayout';
 
+import { BrandMark } from './BrandMark';
 import { PressableScale } from './motion';
 import { makeStyles, radius, space, useColors, type Palette } from './theme';
 import { ThemeToggle, type IconName } from './ui';
@@ -37,10 +38,8 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
     <Animated.View entering={FadeInDown.duration(380)} style={s.inner}>
       {!isWide ? (
         <View style={s.brand}>
-          <View style={s.logo}>
-            <Ionicons name="storefront" size={26} color={c.onPrimary} />
-          </View>
-          <Text style={s.brandName}>Caja Clara</Text>
+          <BrandMark size={44} />
+          <Text style={s.brandName}>Tienda Factus</Text>
         </View>
       ) : null}
       <Text style={s.title}>{title}</Text>
@@ -67,12 +66,10 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         {isWide ? (
           <Animated.View entering={FadeInLeft.duration(450)} style={s.panel}>
             <View style={s.brand}>
-              <View style={[s.logo, s.logoOnPanel]}>
-                <Ionicons name="storefront" size={26} color={c.heroBg} />
-              </View>
-              <Text style={[s.brandName, { color: c.onPrimary }]}>Caja Clara</Text>
+              <BrandMark size={52} />
+              <Text style={[s.brandName, { color: c.onPrimary }]}>Tienda Factus</Text>
             </View>
-            <Text style={s.panelTitle}>Tu tienda, clara y en orden.</Text>
+            <Text style={s.panelTitle}>Factura y controla tu tienda en un solo lugar.</Text>
             <View style={{ gap: space(4) }}>
               {FEATURES.map((f, i) => (
                 <Animated.View key={f.text} entering={FadeInLeft.delay(200 + i * 120).duration(400)} style={s.feature}>
@@ -172,15 +169,6 @@ const useStyles = makeStyles((c: Palette) => ({
   },
   featureText: { flex: 1, fontSize: 16, color: c.heroMuted, lineHeight: 22 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space(2.5), marginBottom: space(2) },
-  logo: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: c.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoOnPanel: { backgroundColor: c.onPrimary },
   brandName: { fontSize: 20, fontWeight: '800', color: c.text },
   title: { fontSize: 28, fontWeight: '800', color: c.text },
   subtitle: { fontSize: 15, color: c.muted, marginTop: -space(2) },

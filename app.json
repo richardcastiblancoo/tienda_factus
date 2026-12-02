@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Caja Clara",
-    "slug": "caja-clara",
+    "name": "Tienda Factus",
+    "slug": "tienda-factus",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0E7A5F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -21,7 +21,10 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "bundler": "metro"
+      "bundler": "metro",
+      "name": "Tienda Factus",
+      "shortName": "Factus",
+      "lang": "es"
     },
     "plugins": [
       "expo-router",
@@ -31,19 +34,19 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Caja Clara usa tus fotos para poner tu foto de perfil.",
+          "photosPermission": "Tienda Factus usa tus fotos para poner tu foto de perfil.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Caja Clara usa la cámara para leer el código de barras de tus productos.",
+          "cameraPermission": "Tienda Factus usa la cámara para leer el código de barras de tus productos.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
       ]
     ],
-    "scheme": "cajaclara"
+    "scheme": "tiendafactus"
   }
 }

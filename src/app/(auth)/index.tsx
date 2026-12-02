@@ -1,3 +1,4 @@
+import Head from 'expo-router/head';
 import { Link } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -34,6 +35,9 @@ export default function LoginScreen() {
 
   return (
     <AuthShell title="Bienvenido de nuevo" subtitle="Entra para manejar las ventas de tu tienda.">
+      <Head>
+        <title>Iniciar sesión · Tienda Factus</title>
+      </Head>
       <GoogleButton />
       <Divider text="o con tu correo" />
       <Field

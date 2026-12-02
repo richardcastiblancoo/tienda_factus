@@ -1,4 +1,4 @@
-# Caja Clara
+# Tienda Factus
 
 App para tenderos (Expo SDK 58 + React Native + Expo Router): facturas, productos, proveedores e inventario.
 
@@ -27,7 +27,7 @@ npx expo start          # pulsa w (web), a (Android) o i (iOS) / escanea el QR c
    - En Clerk: *Configure → SSO connections* → activa **Google**.
    - En Clerk: abre <https://dashboard.clerk.com/setup/supabase> y activa la integración con Supabase (añade el claim `role: authenticated` al token).
    - En Supabase: *Authentication → Sign In / Providers → Third-Party Auth* → **Add provider → Clerk** con el dominio de tu instancia de Clerk.
-   - En Clerk: *Native applications* → añade la redirección `cajaclara://sso-callback` (y para web `http://localhost:8081/sso-callback`). En Expo Go la redirección es `exp://<IP-de-tu-PC>:<puerto>/--/sso-callback`.
+   - En Clerk: *Native applications* → añade la redirección `tiendafactus://sso-callback` (y para web `http://localhost:8081/sso-callback`). En Expo Go la redirección es `exp://<IP-de-tu-PC>:<puerto>/--/sso-callback`.
    - Copia la *Publishable key* de Clerk en `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`.
 4. Reinicia con `npx expo start --clear`.
 
@@ -73,3 +73,22 @@ supabase/schema.sql      esquema, RLS y funciones
 - Numerar la factura, calcular totales y descontar stock pasa en una sola transacción SQL. Anular devuelve el stock.
 - Google con Clerk usa el navegador del sistema (`useSSO`), así que funciona en Expo Go. Para el botón nativo de Google haría falta un development build.
 - `npx tsc --noEmit` y `npx expo lint` deben pasar antes de subir cambios.
+
+## Publicar la web en Vercel
+
+La web se compila en tu PC (las claves de `.env.local` quedan incluidas en el JavaScript, como en cualquier app web) y se sube ya construida:
+
+```bash
+npx vercel@latest login                      # una sola vez
+npx vercel@latest link --yes --project tienda-factus
+npx vercel@latest build --prod               # corre `npx expo export --platform web` (ver vercel.json)
+npx vercel@latest deploy --prebuilt --prod
+```
+
+- `vercel.json` redirige todas las rutas a `index.html` (app de una sola página) y cachea `/_expo/static`.
+- SEO: `public/index.html` (título, descripción, Open Graph, Twitter, datos estructurados), `public/manifest.json`, `robots.txt` y `sitemap.xml`. Si cambias de dominio, actualiza las URLs `https://tienda-factus.vercel.app` en esos archivos.
+- Si prefieres que Vercel compile desde GitHub, agrega en el proyecto las variables `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` y `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`.
+
+## Ícono
+
+`assets/icon.svg` es el diseño original (tienda con toldo + factura). Los PNG de `assets/` y `public/icons/` se generan a partir de él.

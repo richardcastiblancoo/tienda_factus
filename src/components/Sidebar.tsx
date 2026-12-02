@@ -8,6 +8,7 @@ import { useAuthSession } from '@/lib/auth/AuthProvider';
 import { useData } from '@/lib/data/DataProvider';
 
 import { Avatar } from './Avatar';
+import { BrandMark } from './BrandMark';
 import { makeStyles, radius, space, useColors, type Palette } from './theme';
 import { ThemeToggle, type IconName } from './ui';
 
@@ -17,10 +18,9 @@ export type TabItem = { name: string; title: string; icon: IconName; activeIcon:
 export function Sidebar({ state, descriptors, emitter, navigateToTab, tabs }: BottomTabBarProps & { tabs: TabItem[] }) {
   const { user } = useAuthSession();
   const { store, avatarUrl, displayName } = useData();
-  const c = useColors();
   const s = useStyles();
 
-  const go = (routeKey: string, focused: boolean) => {
+  const go =(routeKey: string, focused: boolean) => {
     // Igual que la barra de pestañas original: avisa del toque y luego navega.
     const event = emitter.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
     if (!focused && !event.defaultPrevented) navigateToTab(routeKey);
@@ -31,11 +31,9 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab, tabs }: Bo
   return (
     <View style={s.bar}>
       <View style={s.brand}>
-        <View style={s.logo}>
-          <Ionicons name="storefront" size={20} color={c.onPrimary} />
-        </View>
+        <BrandMark size={38} />
         <View style={{ flex: 1 }}>
-          <Text style={s.brandName}>Caja Clara</Text>
+          <Text style={s.brandName}>Tienda Factus</Text>
           {store?.name ? (
             <Text style={s.storeName} numberOfLines={1}>
               {store.name}
@@ -116,14 +114,6 @@ const useStyles = makeStyles((c: Palette) => ({
     paddingHorizontal: space(3),
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(2), marginBottom: space(6) },
-  logo: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: c.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   brandName: { fontSize: 18, fontWeight: '800', color: c.text },
   storeName: { fontSize: 13, color: c.muted },
   items: { gap: space(1) },
