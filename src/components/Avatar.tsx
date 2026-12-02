@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors } from './theme';
+import { makeStyles, type Palette } from './theme';
 
 function initials(name: string | null | undefined, fallback?: string | null) {
   const source = (name || fallback || '?').trim();
@@ -24,6 +24,7 @@ export function Avatar({
   size?: number;
   style?: StyleProp<ViewStyle>;
 }) {
+  const s = useStyles();
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const showImage = Boolean(uri) && uri !== failedUri;
   const box = { width: size, height: size, borderRadius: size / 2 };
@@ -44,12 +45,12 @@ export function Avatar({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((c: Palette) => ({
   base: {
-    backgroundColor: colors.primary,
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  text: { color: '#fff', fontWeight: '800' },
-});
+  text: { color: c.onPrimary, fontWeight: '800' },
+}));

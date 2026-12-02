@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 
 import { ProductRow } from '@/components/rows';
-import { colors } from '@/components/theme';
+import { useColors } from '@/components/theme';
 import { Button, Card, Field, Screen, SectionTitle, confirmAction, notify } from '@/components/ui';
 import { goBack } from '@/lib/nav';
 import { useData } from '@/lib/data/DataProvider';
@@ -12,6 +12,7 @@ const blankToNull = (v: string) => (v.trim() ? v.trim() : null);
 
 export default function SupplierFormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const colors = useColors();
   const isNew = id === 'nuevo';
   const { suppliers, products, saveSupplier, deleteSupplier } = useData();
   const supplier = suppliers.find((s) => s.id === id);

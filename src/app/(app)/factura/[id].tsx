@@ -1,16 +1,22 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Share, Text, View } from 'react-native';
 
-import { colors, space } from '@/components/theme';
+import { Appear } from '@/components/motion';
+import { useToast } from '@/components/Toast';
+import { makeStyles, space, useColors, type Palette } from '@/components/theme';
 import { Badge, Button, Card, Loading, Screen, confirmAction, notify } from '@/components/ui';
 import { useData } from '@/lib/data/DataProvider';
 import type { InvoiceWithItems } from '@/lib/data/types';
 import { PAYMENT_LABELS, dateTime, invoiceCode, money, qty } from '@/lib/format';
+import { printReceipt } from '@/lib/printReceipt';
 
 export default function InvoiceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { repo, store, voidInvoice } = useData();
+  const colors = useColors();
+  const s = useStyles();
+  const toast = useToast();
   const [invoice, setInvoice] = useState<InvoiceWithItems | null | undefined>(undefined);
   const [voiding, setVoiding] = useState(false);
   const [version, setVersion] = useState(0);
@@ -71,6 +77,10 @@ export default function InvoiceDetailScreen() {
     }
   };
 
+  const onPrint = () => {
+    if (!printReceipt(invoice, store)) notify('No se pudo abrir la impresión', 'Permite las ventanas emergentes para este sitio.');
+  };
+
   const onVoid = async () => {
     const ok = await confirmAction(
       'Anular factura',
@@ -82,6 +92,7 @@ export default function InvoiceDetailScreen() {
     try {
       await voidInvoice(invoice.id);
       load();
+      toast.show({ message: `${invoiceCode(invoice.number)} anulada. El stock volvió al inventario.`, tone: 'info' });
     } catch (e) {
       notify('No se pudo anular', e instanceof Error ? e.message : undefined);
     } finally {
@@ -90,8 +101,9 @@ export default function InvoiceDetailScreen() {
   };
 
   return (
-    <Screen>
+    <Screen maxWidth={620}>
       <Stack.Screen options={{ title: invoiceCode(invoice.number) }} />
+      <Appear index={0}>
       <Card style={s.receipt}>
         <View style={{ alignItems: 'center', gap: 2 }}>
           <Text style={s.store}>{store?.name}</Text>
@@ -145,24 +157,40 @@ export default function InvoiceDetailScreen() {
         </View>
         <Text style={s.muted}>Pago: {PAYMENT_LABELS[invoice.payment_method]}</Text>
       </Card>
+      </Appear>
 
-      <Button title="Compartir" icon="share-outline" onPress={onShare} />
-      <Button title="Nueva factura" icon="add" variant="secondary" onPress={() => router.replace('/factura/nueva')} />
-      {!voided ? <Button title="Anular factura" icon="close-circle-outline" variant="danger" onPress={onVoid} loading={voiding} /> : null}
+      <Appear index={1} style={s.actions}>
+        {Platform.OS === 'web' ? (
+          <Button title="Imprimir" icon="print-outline" onPress={onPrint} style={s.action} />
+        ) : null}
+        <Button
+          title="Compartir"
+          icon="share-outline"
+          variant={Platform.OS === 'web' ? 'secondary' : 'primary'}
+          onPress={onShare}
+          style={s.action}
+        />
+      </Appear>
+      <Appear index={2} style={{ gap: space(3) }}>
+        <Button title="Nueva factura" icon="add" variant="secondary" onPress={() => router.replace('/factura/nueva')} />
+        {!voided ? <Button title="Anular factura" icon="close-circle-outline" variant="danger" onPress={onVoid} loading={voiding} /> : null}
+      </Appear>
     </Screen>
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((c: Palette) => ({
   receipt: { gap: space(2) },
-  store: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center' },
-  muted: { fontSize: 13, color: colors.muted },
-  text: { fontSize: 15, color: colors.text },
-  code: { fontSize: 18, fontWeight: '800', color: colors.text },
-  dashed: { borderBottomWidth: 1, borderStyle: 'dashed', borderColor: colors.border, marginVertical: space(1) },
+  store: { fontSize: 20, fontWeight: '800', color: c.text, textAlign: 'center' },
+  muted: { fontSize: 13, color: c.muted },
+  text: { fontSize: 15, color: c.text },
+  code: { fontSize: 18, fontWeight: '800', color: c.text },
+  dashed: { borderBottomWidth: 1, borderStyle: 'dashed', borderColor: c.border, marginVertical: space(1) },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   item: { flexDirection: 'row', gap: space(3), alignItems: 'center' },
-  amount: { fontSize: 15, fontWeight: '700', color: colors.text },
-  totalLabel: { fontSize: 18, fontWeight: '800', color: colors.text },
-  total: { fontSize: 24, fontWeight: '800', color: colors.primaryDark },
-});
+  amount: { fontSize: 15, fontWeight: '700', color: c.text },
+  totalLabel: { fontSize: 18, fontWeight: '800', color: c.text },
+  total: { fontSize: 24, fontWeight: '800', color: c.primaryDark },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3) },
+  action: { flexGrow: 1, flexBasis: 160 },
+}));

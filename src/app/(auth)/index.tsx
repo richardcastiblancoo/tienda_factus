@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { AuthShell, Divider, GoogleButton } from '@/components/AuthShell';
-import { colors } from '@/components/theme';
+import { useColors } from '@/components/theme';
 import { Button, Field } from '@/components/ui';
 import { useAuthSession } from '@/lib/auth/AuthProvider';
 
@@ -12,6 +12,7 @@ WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
   const { signInWithEmail } = useAuthSession();
+  const colors = useColors();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);

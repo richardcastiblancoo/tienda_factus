@@ -2,8 +2,10 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { colors } from '@/components/theme';
-import { Button, Card, Chips, Field, Screen, confirmAction, notify } from '@/components/ui';
+import { BarcodeScanner } from '@/components/BarcodeScanner';
+import { useToast } from '@/components/Toast';
+import { useColors } from '@/components/theme';
+import { Button, Card, Chips, Field, IconButton, Screen, confirmAction, notify } from '@/components/ui';
 import { goBack } from '@/lib/nav';
 import { useData } from '@/lib/data/DataProvider';
 import { TAX_RATES } from '@/lib/data/types';
@@ -14,13 +16,16 @@ const blankToNull = (v: string) => (v.trim() ? v.trim() : null);
 const numText = (n: number | undefined) => (n === undefined ? '' : String(n));
 
 export default function ProductFormScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, sku: skuParam } = useLocalSearchParams<{ id: string; sku?: string }>();
+  const colors = useColors();
   const isNew = id === 'nuevo';
   const { products, suppliers, saveProduct, deleteProduct } = useData();
   const product = products.find((p) => p.id === id);
 
   const [name, setName] = useState(product?.name ?? '');
-  const [sku, setSku] = useState(product?.sku ?? '');
+  const [sku, setSku] = useState(product?.sku ?? skuParam ?? '');
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const toast = useToast();
   const [category, setCategory] = useState(product?.category ?? '');
   const [price, setPrice] = useState(numText(product?.price));
   const [cost, setCost] = useState(numText(product?.cost));
@@ -39,6 +44,9 @@ export default function ProductFormScreen() {
     );
   }
 
+  const skuKey = sku.trim().toLowerCase();
+  const duplicate = skuKey ? products.find((p) => p.id !== id && (p.sku ?? '').trim().toLowerCase() === skuKey) : undefined;
+
   const priceN = parseNumber(price);
   const costN = cost ? parseNumber(cost) : 0;
   const margin = priceN > 0 && costN > 0 ? Math.round(((priceN - costN) / priceN) * 100) : null;
@@ -47,6 +55,7 @@ export default function ProductFormScreen() {
     const stockN = stock ? parseNumber(stock) : 0;
     const minN = minStock ? parseNumber(minStock) : 0;
     if (name.trim().length < 2) return setError('Escribe el nombre del producto.');
+    if (duplicate) return setError(`El código ${sku.trim()} ya lo tiene "${duplicate.name}".`);
     if (!(priceN > 0)) return setError('Escribe un precio de venta válido.');
     if (Number.isNaN(costN) || costN < 0) return setError('El costo no es válido.');
     if (Number.isNaN(stockN) || stockN < 0) return setError('El stock no es válido.');
@@ -68,6 +77,7 @@ export default function ProductFormScreen() {
         },
         isNew ? undefined : id,
       );
+      toast.show({ message: isNew ? `${name.trim()} agregado` : 'Cambios guardados' });
       goBack('/productos');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo guardar.');
@@ -90,18 +100,22 @@ export default function ProductFormScreen() {
   const supplierName = (value: string) => suppliers.find((s) => s.id === value)?.name ?? NO_SUPPLIER;
 
   return (
-    <Screen>
+    <Screen maxWidth={720}>
       <Stack.Screen options={{ title: isNew ? 'Nuevo producto' : 'Editar producto' }} />
       <Card>
         <Field label="Nombre *" value={name} onChangeText={setName} placeholder="Ej: Gaseosa 400 ml" />
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <Field label="Código" value={sku} onChangeText={setSku} placeholder="Opcional" autoCapitalize="characters" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Field label="Categoría" value={category} onChangeText={setCategory} placeholder="Ej: Bebidas" />
-          </View>
-        </View>
+        <Field
+          label="Código de barras"
+          value={sku}
+          onChangeText={setSku}
+          placeholder="Escanéalo o escríbelo (opcional)"
+          autoCapitalize="characters"
+          autoCorrect={false}
+          error={duplicate ? `Ya lo tiene "${duplicate.name}".` : null}
+          hint="Con el código podrás agregar el producto a la factura escaneándolo."
+          right={<IconButton icon="scan-outline" label="Escanear código de barras" tone="primary" size={50} onPress={() => setScannerOpen(true)} />}
+        />
+        <Field label="Categoría" value={category} onChangeText={setCategory} placeholder="Ej: Bebidas" />
       </Card>
 
       <Card>
@@ -143,6 +157,15 @@ export default function ProductFormScreen() {
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       <Button title={isNew ? 'Guardar producto' : 'Guardar cambios'} icon="checkmark" onPress={onSave} loading={saving} />
       {!isNew ? <Button title="Eliminar producto" icon="trash-outline" variant="danger" onPress={onDelete} /> : null}
+      <BarcodeScanner
+        visible={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        title="Código del producto"
+        onScan={(code) => {
+          setSku(code);
+          toast.show({ message: `Código ${code} listo` });
+        }}
+      />
     </Screen>
   );
 }

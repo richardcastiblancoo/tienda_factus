@@ -1,13 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/lib/auth/AuthProvider';
 import { useData } from '@/lib/data/DataProvider';
 import { pickProfilePhoto } from '@/lib/pickPhoto';
 
 import { Avatar } from './Avatar';
-import { colors, space } from './theme';
+import { makeStyles, space, type Palette } from './theme';
 import { Badge, notify } from './ui';
 
 const METHOD_LABEL = { email: 'Correo · Supabase', google: 'Google · Clerk' } as const;
@@ -16,6 +16,7 @@ const METHOD_LABEL = { email: 'Correo · Supabase', google: 'Google · Clerk' } 
 export function ProfileHeader() {
   const { user, isDemo } = useAuthSession();
   const { avatarUrl, displayName, profile, changeAvatar } = useData();
+  const s = useStyles();
   const [uploading, setUploading] = useState(false);
 
   const onChangePhoto = async () => {
@@ -60,7 +61,7 @@ export function ProfileHeader() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((c: Palette) => ({
   wrap: { alignItems: 'center', gap: space(1.5) },
   photo: { marginBottom: space(1) },
   camera: {
@@ -70,14 +71,14 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: colors.primaryDark,
+    backgroundColor: c.primaryDark,
     borderWidth: 2,
-    borderColor: colors.card,
+    borderColor: c.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'center' },
-  email: { fontSize: 14, color: colors.muted },
+  name: { fontSize: 22, fontWeight: '800', color: c.text, textAlign: 'center' },
+  email: { fontSize: 14, color: c.muted },
   badges: { flexDirection: 'row', gap: space(2), marginTop: space(1) },
-  since: { fontSize: 12, color: colors.faint, marginTop: space(1) },
-});
+  since: { fontSize: 12, color: c.faint, marginTop: space(1) },
+}));

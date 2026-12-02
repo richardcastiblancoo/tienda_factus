@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { ResponsiveList } from '@/components/ResponsiveList';
 import { SearchBar, SupplierRow } from '@/components/rows';
-import { colors } from '@/components/theme';
-import { Button, EmptyState, Fab, styles as ui } from '@/components/ui';
+import { space, useColors } from '@/components/theme';
+import { Button, EmptyState, Fab, useUiStyles } from '@/components/ui';
 import { useData } from '@/lib/data/DataProvider';
 
 export default function SuppliersScreen() {
   const { suppliers, products, refresh } = useData();
+  const c = useColors();
+  const ui = useUiStyles();
   const [search, setSearch] = useState('');
 
   const counts = useMemo(() => {
@@ -20,7 +23,7 @@ export default function SuppliersScreen() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return suppliers;
-    return suppliers.filter((s) => [s.name, s.contact_name, s.nit, s.phone].some((v) => (v ?? '').toLowerCase().includes(q)));
+    return suppliers.filter((sup) => [sup.name, sup.contact_name, sup.nit, sup.phone].some((v) => (v ?? '').toLowerCase().includes(q)));
   }, [suppliers, search]);
 
   if (suppliers.length === 0) {
@@ -38,18 +41,17 @@ export default function SuppliersScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <FlatList
+      <ResponsiveList
         data={filtered}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={ui.listContent}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={colors.primary} />}
-        ListHeaderComponent={
-          <View style={{ marginBottom: 4 }}>
+        onRefresh={refresh}
+        header={
+          <View style={{ marginBottom: space(1) }}>
             <SearchBar value={search} onChangeText={setSearch} placeholder="Buscar proveedor" />
           </View>
         }
-        ListEmptyComponent={<Text style={{ color: colors.muted, textAlign: 'center' }}>No hay resultados.</Text>}
-        renderItem={({ item }) => <SupplierRow supplier={item} productCount={counts.get(item.id) ?? 0} />}
+        empty={<Text style={{ color: c.muted, textAlign: 'center' }}>No hay resultados.</Text>}
+        renderItem={(item) => <SupplierRow supplier={item} productCount={counts.get(item.id) ?? 0} />}
       />
       <Fab label="Proveedor" onPress={() => router.push('/proveedor/nuevo')} />
     </View>

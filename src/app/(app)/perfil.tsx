@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 
 import { ProfileHeader } from '@/components/ProfileHeader';
-import { colors, space } from '@/components/theme';
+import { useColors, space } from '@/components/theme';
 import { Button, Card, Field, Screen, notify } from '@/components/ui';
 import { useAuthSession } from '@/lib/auth/AuthProvider';
 import { useData } from '@/lib/data/DataProvider';
@@ -10,6 +10,7 @@ import { goBack } from '@/lib/nav';
 
 export default function ProfileScreen() {
   const { user } = useAuthSession();
+  const colors = useColors();
   const { displayName, profile, updateProfile } = useData();
   const [name, setName] = useState(displayName ?? '');
   const [saving, setSaving] = useState(false);

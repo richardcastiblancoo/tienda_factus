@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { StoreForm } from '@/components/StoreForm';
-import { colors, radius, space } from '@/components/theme';
-import { Button, Card, Screen, type IconName } from '@/components/ui';
+import { Appear } from '@/components/motion';
+import { makeStyles, radius, space, useColors, type Palette } from '@/components/theme';
+import { Button, Card, Screen, ThemeToggle, type IconName } from '@/components/ui';
 import { useAuthSession } from '@/lib/auth/AuthProvider';
 import { useData } from '@/lib/data/DataProvider';
 
@@ -20,20 +21,25 @@ export default function WelcomeScreen() {
   const { user, signOut } = useAuthSession();
   const { saveStore, avatarUrl, displayName } = useData();
   const firstName = displayName?.split(' ')[0];
+  const colors = useColors();
+  const s = useStyles();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen contentStyle={{ maxWidth: 560, width: '100%', alignSelf: 'center' }}>
-        <View style={s.hero}>
-          <Avatar uri={avatarUrl} name={displayName} email={user?.email} size={64} style={{ marginBottom: space(2) }} />
+      <Screen maxWidth={600}>
+        <Appear index={0} style={s.hero}>
+          <View style={s.heroTop}>
+            <Avatar uri={avatarUrl} name={displayName} email={user?.email} size={64} />
+            <ThemeToggle />
+          </View>
           <Text style={s.hello}>¡Hola{firstName ? `, ${firstName}` : ''}! 👋</Text>
           <Text style={s.title}>Configuremos tu tienda</Text>
           <Text style={s.subtitle}>Con esto tendrás todo lo necesario para empezar a vender.</Text>
-        </View>
+        </Appear>
 
         <View style={s.steps}>
-          {STEPS.map((step) => (
-            <View key={step.title} style={s.step}>
+          {STEPS.map((step, i) => (
+            <Appear key={step.title} index={i + 1} style={s.step}>
               <View style={s.stepIcon}>
                 <Ionicons name={step.icon} size={20} color={colors.primary} />
               </View>
@@ -41,14 +47,16 @@ export default function WelcomeScreen() {
                 <Text style={s.stepTitle}>{step.title}</Text>
                 <Text style={s.stepText}>{step.text}</Text>
               </View>
-            </View>
+            </Appear>
           ))}
         </View>
 
-        <Card>
-          <Text style={s.cardTitle}>Datos de tu negocio</Text>
-          <StoreForm defaultOwnerName={displayName} submitLabel="Empezar a vender" onSubmit={saveStore} />
-        </Card>
+        <Appear index={4}>
+          <Card>
+            <Text style={s.cardTitle}>Datos de tu negocio</Text>
+            <StoreForm defaultOwnerName={displayName} submitLabel="Empezar a vender" onSubmit={saveStore} />
+          </Card>
+        </Appear>
 
         <Button title="Usar otra cuenta" variant="ghost" onPress={signOut} />
       </Screen>
@@ -56,31 +64,32 @@ export default function WelcomeScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((c: Palette) => ({
   hero: { gap: space(1), marginTop: space(4) },
-  hello: { fontSize: 16, color: colors.primary, fontWeight: '700' },
-  title: { fontSize: 28, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: 15, color: colors.muted },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space(2) },
+  hello: { fontSize: 16, color: c.primary, fontWeight: '700' },
+  title: { fontSize: 28, fontWeight: '800', color: c.text },
+  subtitle: { fontSize: 15, color: c.muted },
   steps: { gap: space(2) },
   step: {
     flexDirection: 'row',
     gap: space(3),
     alignItems: 'center',
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderRadius: radius.md,
     padding: space(3),
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: c.border,
   },
   stepIcon: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: c.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  stepText: { fontSize: 13, color: colors.muted },
-  cardTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
-});
+  stepTitle: { fontSize: 15, fontWeight: '700', color: c.text },
+  stepText: { fontSize: 13, color: c.muted },
+  cardTitle: { fontSize: 18, fontWeight: '800', color: c.text },
+}));

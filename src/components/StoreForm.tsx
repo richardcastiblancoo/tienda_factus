@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 
 import type { Store, StoreInput } from '@/lib/data/types';
 
-import { colors } from './theme';
+import { useColors } from './theme';
 import { Button, Field } from './ui';
 
 const blankToNull = (v: string) => (v.trim() ? v.trim() : null);
@@ -19,6 +19,7 @@ export function StoreForm({
   submitLabel: string;
   onSubmit: (input: StoreInput) => Promise<void>;
 }) {
+  const colors = useColors();
   const [name, setName] = useState(initial?.name ?? '');
   const [ownerName, setOwnerName] = useState(initial?.owner_name ?? defaultOwnerName ?? '');
   const [nit, setNit] = useState(initial?.nit ?? '');

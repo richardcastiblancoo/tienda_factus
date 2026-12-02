@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -32,8 +32,15 @@
         "expo-image-picker",
         {
           "photosPermission": "Caja Clara usa tus fotos para poner tu foto de perfil.",
-          "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Caja Clara usa la cámara para leer el código de barras de tus productos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

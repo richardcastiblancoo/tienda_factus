@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { AuthShell, Divider, GoogleButton } from '@/components/AuthShell';
-import { colors } from '@/components/theme';
+import { useColors } from '@/components/theme';
 import { Button, Card, Field } from '@/components/ui';
 import { useAuthSession } from '@/lib/auth/AuthProvider';
 
 export default function RegisterScreen() {
   const { signUpWithEmail } = useAuthSession();
+  const colors = useColors();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

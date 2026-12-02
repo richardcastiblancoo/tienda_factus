@@ -31,6 +31,19 @@ npx expo start          # pulsa w (web), a (Android) o i (iOS) / escanea el QR c
    - Copia la *Publishable key* de Clerk en `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`.
 4. Reinicia con `npx expo start --clear`.
 
+## Facturar con código de barras
+
+- **En el celular:** en *Nueva factura* toca el botón de escanear (o el del campo *Código de barras* en un producto). La cámara lee EAN-13/8, UPC, Code 128/39 y QR, vibra al leer y puedes escanear varios productos seguidos.
+- **En el computador:** el campo *Código de barras* funciona con lectores USB/Bluetooth (escriben el código y Enter) o a mano.
+- Si el código no existe, la app ofrece **Crear producto** con el código ya puesto.
+- Extras al facturar: cantidad editable (sirve para productos por peso), **vueltas** al pagar en efectivo y botón **Imprimir** (web, formato tirilla 80 mm).
+
+## Apariencia y diseño
+
+- Tema **claro, oscuro o del sistema** (botón de sol/luna y *Cuenta → Apariencia*); se recuerda en el dispositivo.
+- **Web responsiva:** en computador hay barra lateral, inicio a varias columnas, listas en cuadrícula y *Nueva factura* en dos columnas.
+- Animaciones con Reanimated: entradas suaves, botones que reaccionan al toque, números que cuentan y avisos animados.
+
 ## Perfil y foto
 
 - Al entrar, la app crea o actualiza tu fila en `profiles` (nombre, correo, proveedor y la foto de Google que entrega Clerk).
