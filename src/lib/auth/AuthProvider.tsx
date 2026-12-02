@@ -1,6 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import { env } from '../env';
 import { setAccessTokenGetter, supabaseAuth } from '../supabase';
@@ -108,13 +118,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [demoUser, clerk, session]);
 
   // El cliente `db` manda el JWT correcto según cómo entró el usuario.
-  useEffect(() => {
+  // - useLayoutEffect: queda listo ANTES de los useEffect de los hijos (DataProvider hace sus
+  //   consultas en un useEffect; con useEffect aquí, las primeras salían sin token).
+  // - Se pide el token en cada consulta: Clerk y Supabase lo renuevan si venció
+  //   (la sesión guardada en el teléfono puede traer un token vencido).
+  const provider = user?.provider ?? null;
+  useLayoutEffect(() => {
     setAccessTokenGetter(async () => {
-      if (user?.provider === 'google') return (await clerkActions.current?.getToken()) ?? null;
-      if (user?.provider === 'email') return session?.access_token ?? null;
+      if (provider === 'google') return (await clerkActions.current?.getToken()) ?? null;
+      if (provider === 'email' && supabaseAuth) {
+        const { data } = await supabaseAuth.auth.getSession();
+        return data.session?.access_token ?? null;
+      }
       return null;
     });
-  }, [user, session]);
+  }, [provider]);
 
   const loading = !supabaseReady || !demoReady || !clerk.isLoaded;
 

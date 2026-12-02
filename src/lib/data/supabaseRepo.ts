@@ -53,7 +53,10 @@ export function createSupabaseRepo(db: SupabaseClient, userId: string): Repo {
       return check(await db.from('profiles').update(patch).eq('id', existing.id).select().single<Profile>());
     },
     async updateProfile(patch) {
-      return check(await db.from('profiles').update(patch).eq('id', userId).select().single<Profile>());
+      // upsert: si por algún motivo el perfil aún no existe, lo crea con estos datos.
+      return check(
+        await db.from('profiles').upsert({ id: userId, ...patch }, { onConflict: 'id' }).select().single<Profile>(),
+      );
     },
     async uploadAvatar({ base64, mimeType }) {
       const ext = AVATAR_EXTENSIONS[mimeType];

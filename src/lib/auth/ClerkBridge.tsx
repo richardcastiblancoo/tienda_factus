@@ -1,6 +1,6 @@
 import { useAuth, useSSO, useUser } from '@clerk/expo';
 import * as AuthSession from 'expo-auth-session';
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, type RefObject } from 'react';
 
 import type { ClerkActions, ClerkSnapshot } from './types';
 
@@ -28,7 +28,8 @@ export function ClerkBridge({ onChange, actionsRef }: Props) {
     onChange({ isLoaded, isSignedIn: Boolean(isSignedIn), userId, email, name, imageUrl });
   }, [isLoaded, isSignedIn, userId, email, name, imageUrl, onChange]);
 
-  useEffect(() => {
+  // Antes de los efectos de los demás componentes, para que las primeras consultas ya tengan token.
+  useLayoutEffect(() => {
     actionsRef.current = {
       // Token de sesión de Clerk (JWT). Supabase lo valida con la integración "Third-Party Auth".
       getToken: () => getToken(),

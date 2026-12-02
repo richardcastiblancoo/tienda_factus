@@ -94,15 +94,24 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!repo) return;
     let active = true;
-    repo
-      .syncProfile(syncInput)
-      .then((profile) => {
-        if (active) setProfileState({ repo, profile });
-      })
-      // Sin perfil la app sigue funcionando con los datos de la sesión.
-      .catch((e: unknown) => console.warn('No se pudo sincronizar el perfil:', message(e)));
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const sync = (attempt: number) =>
+      repo
+        .syncProfile(syncInput)
+        .then((profile) => {
+          if (active) setProfileState({ repo, profile });
+        })
+        .catch((e: unknown) => {
+          if (!active) return;
+          // Un reintento (p. ej. si la red o el token tardaron); sin perfil la app sigue
+          // funcionando con los datos de la sesión.
+          if (attempt === 0) retry = setTimeout(() => sync(1), 2000);
+          else console.warn('No se pudo sincronizar el perfil:', message(e));
+        });
+    sync(0);
     return () => {
       active = false;
+      if (retry) clearTimeout(retry);
     };
   }, [repo, syncInput]);
 
