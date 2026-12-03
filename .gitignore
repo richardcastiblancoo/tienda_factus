@@ -45,3 +45,6 @@ yarn-error.*
 
 # Vercel
 .vercel
+
+.env*
+!.env.example

@@ -81,9 +81,14 @@ La web se compila en tu PC (las claves de `.env.local` quedan incluidas en el Ja
 ```bash
 npx vercel@latest login                      # una sola vez
 npx vercel@latest link --yes --project tienda-factus
-npx vercel@latest build --prod               # corre `npx expo export --platform web` (ver vercel.json)
+npx expo export --platform web               # genera dist/ con las claves de .env.local
+# Copia dist/ a .vercel/output/static y deja .vercel/output/config.json (rutas SPA + caché)
 npx vercel@latest deploy --prebuilt --prod
 ```
+
+> En Windows `vercel build` falla al crear enlaces simbólicos (EPERM); por eso se arma `.vercel/output` a mano.
+> Los despliegues automáticos desde GitHub están desactivados en `vercel.json` (`git.deploymentEnabled: false`)
+> para que un push no publique una versión sin claves.
 
 - `vercel.json` redirige todas las rutas a `index.html` (app de una sola página) y cachea `/_expo/static`.
 - SEO: `public/index.html` (título, descripción, Open Graph, Twitter, datos estructurados), `public/manifest.json`, `robots.txt` y `sitemap.xml`. Si cambias de dominio, actualiza las URLs `https://tienda-factus.vercel.app` en esos archivos.
