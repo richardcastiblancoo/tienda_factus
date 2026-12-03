@@ -1,0 +1,30 @@
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "identifier": "urn:air:tienda-factus.vercel.app:web:tienda-factus",
+      "displayName": "Tienda Factus",
+      "description": "App web para tenderos: facturas con IVA, inventario y proveedores. Requiere crear una cuenta.",
+      "type": "text/html",
+      "url": "https://tienda-factus.vercel.app/",
+      "representativeQueries": [
+        "app gratis para facturar en mi tienda de barrio",
+        "controlar el inventario de un minimercado desde el celular",
+        "hacer facturas con IVA y lector de código de barras"
+      ],
+      "capabilities": ["facturación", "inventario", "proveedores"],
+      "tags": ["tienda", "facturación", "inventario", "Colombia"]
+    },
+    {
+      "identifier": "urn:air:tienda-factus.vercel.app:docs:llms-txt",
+      "displayName": "Tienda Factus para agentes (llms.txt)",
+      "description": "Resumen en Markdown de la app y sus páginas públicas.",
+      "type": "text/markdown",
+      "url": "https://tienda-factus.vercel.app/llms.txt",
+      "representativeQueries": [
+        "qué es Tienda Factus",
+        "qué páginas públicas tiene Tienda Factus"
+      ]
+    }
+  ]
+}

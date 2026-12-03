@@ -1,0 +1,21 @@
+# Tienda Factus
+
+> App gratuita para tenderos en Colombia: facturas con IVA, control de inventario y proveedores, desde el celular o el computador. Funciona en web, Android e iPhone.
+
+Tienda Factus está pensada para tiendas de barrio, minimercados y negocios pequeños. Cada tienda solo ve su propia información. Para usarla hay que crear una cuenta con correo, Google o Apple.
+
+## Páginas
+
+- [Iniciar sesión](https://tienda-factus.vercel.app/): entrar con correo y contraseña, Google o Apple.
+- [Crear cuenta](https://tienda-factus.vercel.app/registro): registro gratis con correo, Google o Apple.
+
+## Qué se puede hacer
+
+- Facturar en segundos: productos con IVA incluido (0 %, 5 % o 19 %), vueltas al pagar en efectivo, lector de código de barras con la cámara o un lector USB, e impresión en tirilla de 80 mm.
+- Inventario: el stock se descuenta solo al facturar y la app avisa cuando un producto se está acabando. Anular una factura devuelve el stock.
+- Proveedores: datos de contacto y productos de cada proveedor.
+
+## Notas para agentes
+
+- Las páginas internas (facturas, productos, proveedores, cuenta) requieren sesión iniciada; no hay contenido público fuera del inicio de sesión y el registro.
+- No crees cuentas ni inicies sesión en nombre de una persona sin su permiso.

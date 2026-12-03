@@ -12,6 +12,7 @@ import { Button, Loading } from '@/components/ui';
 import { AuthProvider, useAuthSession } from '@/lib/auth/AuthProvider';
 import { DataProvider, useData } from '@/lib/data/DataProvider';
 import { env } from '@/lib/env';
+import '@/lib/preloadIconFont';
 
 export default function RootLayout() {
   const tree = (
@@ -26,8 +27,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AppThemeProvider>
         <ThemedShell>
+          {/* prefetchUI={false}: la app no usa los componentes visuales de Clerk, así que no se
+              descarga su interfaz (ni Stripe, que esta trae). */}
           {env.clerkEnabled ? (
-            <ClerkProvider publishableKey={env.clerkPublishableKey} tokenCache={tokenCache}>
+            <ClerkProvider publishableKey={env.clerkPublishableKey} tokenCache={tokenCache} prefetchUI={false}>
               {tree}
             </ClerkProvider>
           ) : (

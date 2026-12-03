@@ -6,7 +6,7 @@ import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-na
 import Animated, { FadeIn, FadeInRight, FadeOutLeft, LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BarcodeScanner, type ScanFeedback } from '@/components/BarcodeScanner';
+import { BarcodeScanner, type ScanFeedback } from '@/components/LazyBarcodeScanner';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { SearchBar } from '@/components/rows';
 import { useToast } from '@/components/Toast';

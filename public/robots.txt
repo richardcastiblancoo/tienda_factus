@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://tienda-factus.vercel.app/sitemap.xml
+
+# Para agentes de IA
+Agentmap: https://tienda-factus.vercel.app/.well-known/ard.json

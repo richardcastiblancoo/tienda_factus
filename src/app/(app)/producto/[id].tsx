@@ -2,7 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { BarcodeScanner } from '@/components/BarcodeScanner';
+import { BarcodeScanner } from '@/components/LazyBarcodeScanner';
 import { useToast } from '@/components/Toast';
 import { useColors } from '@/components/theme';
 import { Button, Card, Chips, Field, IconButton, Screen, confirmAction, notify } from '@/components/ui';

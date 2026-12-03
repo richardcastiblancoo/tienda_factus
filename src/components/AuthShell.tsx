@@ -305,5 +305,5 @@ const useStyles = makeStyles((c: Palette) => ({
   small: { fontSize: 12, color: c.muted, textAlign: 'center' },
   divider: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
   line: { flex: 1, height: 1, backgroundColor: c.border },
-  dividerText: { fontSize: 13, color: c.faint },
+  dividerText: { fontSize: 13, color: c.muted },
 }));

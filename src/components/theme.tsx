@@ -69,7 +69,8 @@ export const darkPalette: Palette = {
   primary: '#1F9B78',
   primaryDark: '#6FD8B8',
   primarySoft: '#133A30',
-  onPrimary: '#FFFFFF',
+  // Texto oscuro sobre el verde: el blanco solo daba 3.5:1 de contraste (WCAG pide 4.5:1).
+  onPrimary: '#04211A',
   danger: '#FF8A5C',
   dangerSoft: '#3B1F15',
   warning: '#FBBF4D',

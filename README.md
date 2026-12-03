@@ -107,6 +107,8 @@ npx vercel@latest deploy --prebuilt --prod
 
 - `vercel.json` redirige todas las rutas a `index.html` (app de una sola página) y cachea `/_expo/static`.
 - SEO: `public/index.html` (título, descripción, Open Graph, Twitter, datos estructurados), `public/manifest.json`, `robots.txt` y `sitemap.xml`. Si cambias de dominio, actualiza las URLs `https://tienda-factus.vercel.app` en esos archivos.
+- Agentes de IA: `public/llms.txt` (resumen en Markdown) y `public/.well-known/ard.json` (manifiesto ARD, enlazado desde `robots.txt` con `Agentmap:`).
+- Rendimiento: el HTML trae un esqueleto (logo y descripción) que se ve antes de que cargue el JavaScript; Clerk se carga sin su interfaz (`prefetchUI={false}`); el escáner y el selector de fotos se descargan solo cuando se usan; `/assets` y `/_expo/static` tienen caché de un año.
 - Si prefieres que Vercel compile desde GitHub, agrega en el proyecto las variables `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` y `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`.
 
 ## Ícono

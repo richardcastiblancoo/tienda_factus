@@ -1,4 +1,3 @@
-import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
 import type { PickedImage } from './data/types';
@@ -9,6 +8,8 @@ import type { PickedImage } from './data/types';
  * Devuelve null si el usuario cancela.
  */
 export async function pickProfilePhoto(): Promise<PickedImage | null> {
+  // Se carga solo al elegir una foto, para no sumarlo al JavaScript inicial.
+  const ImagePicker = await import('expo-image-picker');
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsEditing: true,

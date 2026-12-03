@@ -100,6 +100,44 @@
         color: #14201c;
         line-height: 1.5;
       }
+      /* Esqueleto inicial: se ve mientras carga el JavaScript y React lo reemplaza al arrancar. */
+      .app-shell {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+        font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+        color: #14201c;
+      }
+      .app-shell img {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+      }
+      .app-shell h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+      }
+      .app-shell p {
+        margin: 0;
+        max-width: 340px;
+        font-size: 16px;
+        line-height: 1.5;
+        color: #5f6b66;
+      }
+      @media (prefers-color-scheme: dark) {
+        .app-shell {
+          color: #e6eeeb;
+        }
+        .app-shell p {
+          color: #a0aea8;
+        }
+      }
     </style>
   </head>
 
@@ -120,6 +158,12 @@
         <p><strong>Activa JavaScript en tu navegador para usar la app.</strong></p>
       </main>
     </noscript>
-    <div id="root"></div>
+    <div id="root">
+      <div class="app-shell" aria-busy="true">
+        <img src="/icons/icon.svg" alt="" width="64" height="64" />
+        <h1>Tienda Factus</h1>
+        <p>Facturas con IVA, inventario y proveedores para tu tienda, desde el celular o el computador.</p>
+      </div>
+    </div>
   </body>
 </html>
