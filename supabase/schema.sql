@@ -38,8 +38,8 @@ create table if not exists public.profiles (
   email               text,
   full_name           text check (full_name is null or char_length(full_name) <= 120),
   avatar_url          text,   -- foto que el usuario sube (Storage, bucket avatars)
-  provider_avatar_url text,   -- foto de su cuenta de Google (viene de Clerk)
-  provider            text not null default 'email' check (provider in ('email', 'google')),
+  provider_avatar_url text,   -- foto de su cuenta de Google o Apple (viene de Clerk)
+  provider            text not null default 'email' check (provider in ('email', 'google', 'apple')),
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now()
 );

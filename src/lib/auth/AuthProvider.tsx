@@ -15,28 +15,29 @@ import {
 import { env } from '../env';
 import { setAccessTokenGetter, supabaseAuth } from '../supabase';
 import { ClerkBridge } from './ClerkBridge';
-import type { AuthContextValue, AuthUser, ClerkActions, ClerkSnapshot } from './types';
+import { authError, fromSupabaseError } from './errors';
+import { checkPassword, isValidEmail, normalizeEmail, PASSWORD_MAX } from './passwordPolicy';
+import type { AuthContextValue, AuthUser, ClerkActions, ClerkSnapshot, SignInMethod, SocialProvider } from './types';
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const DEMO_SESSION_KEY = 'cajaclara:demo-session';
 
-function translateAuthError(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.';
-  if (m.includes('already registered') || m.includes('already been registered')) return 'Ya existe una cuenta con ese correo.';
-  if (m.includes('email not confirmed')) return 'Primero confirma tu correo con el enlace que te enviamos.';
-  if (m.includes('password should be at least')) return 'La contraseña debe tener al menos 6 caracteres.';
-  if (m.includes('unable to validate email') || m.includes('invalid email')) return 'El correo no es válido.';
-  if (m.includes('rate limit')) return 'Demasiados intentos. Espera un momento e intenta de nuevo.';
-  if (m.includes('network') || m.includes('fetch')) return 'No hay conexión con el servidor.';
-  return message;
-}
+const DEMO_SOCIAL: Record<SocialProvider, Pick<AuthUser, 'id' | 'email' | 'name'>> = {
+  google: { id: 'demo_google', email: 'tendero@gmail.com', name: 'Tendero Demo' },
+  apple: { id: 'demo_apple', email: 'tendero@privaterelay.appleid.com', name: 'Tendero Apple' },
+};
 
 function demoIdFor(email: string) {
   let hash = 0;
-  for (const ch of email.trim().toLowerCase()) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+  for (const ch of normalizeEmail(email)) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
   return `demo_${Math.abs(hash).toString(36)}`;
+}
+
+function demoMethodOf(id: string): SignInMethod {
+  if (id === DEMO_SOCIAL.google.id) return 'google';
+  if (id === DEMO_SOCIAL.apple.id) return 'apple';
+  return 'email';
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -51,16 +52,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: null,
     name: null,
     imageUrl: null,
+    method: null,
   });
   const clerkActions = useRef<ClerkActions | null>(null);
 
   // Sesión de Supabase Auth (correo y contraseña).
   useEffect(() => {
     if (!supabaseAuth) return;
-    supabaseAuth.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setSupabaseReady(true);
-    });
+    supabaseAuth.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .catch(() => setSession(null))
+      .finally(() => setSupabaseReady(true));
     const { data } = supabaseAuth.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -73,15 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!raw) return setDemoUser(null);
         const saved = JSON.parse(raw) as Partial<AuthUser> & { id: string };
         // Sesiones demo guardadas antes de existir foto/método.
-        setDemoUser({
-          email: null,
-          name: null,
-          imageUrl: null,
-          provider: 'demo',
-          method: saved.id === 'demo_google' ? 'google' : 'email',
-          ...saved,
-        });
+        setDemoUser({ email: null, name: null, imageUrl: null, method: demoMethodOf(saved.id), ...saved, provider: 'demo' });
       })
+      .catch(() => setDemoUser(null))
       .finally(() => setDemoReady(true));
   }, []);
 
@@ -99,8 +96,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: clerk.email,
         name: clerk.name,
         imageUrl: clerk.imageUrl,
-        provider: 'google',
-        method: 'google',
+        provider: 'clerk',
+        method: clerk.method ?? 'google',
       };
     }
     if (session) {
@@ -125,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const provider = user?.provider ?? null;
   useLayoutEffect(() => {
     setAccessTokenGetter(async () => {
-      if (provider === 'google') return (await clerkActions.current?.getToken()) ?? null;
+      if (provider === 'clerk') return (await clerkActions.current?.getToken()) ?? null;
       if (provider === 'email' && supabaseAuth) {
         const { data } = await supabaseAuth.auth.getSession();
         return data.session?.access_token ?? null;
@@ -137,66 +134,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loading = !supabaseReady || !demoReady || !clerk.isLoaded;
 
   const signInWithEmail = useCallback(
-    async (email: string, password: string) => {
+    async (rawEmail: string, password: string) => {
+      const email = normalizeEmail(rawEmail);
+      if (!isValidEmail(email)) throw authError('invalid_email');
+      if (!password || password.length > PASSWORD_MAX) throw authError('invalid_credentials');
       if (env.isDemo) {
-        await saveDemoUser({
-          id: demoIdFor(email),
-          email: email.trim(),
-          name: null,
-          imageUrl: null,
-          provider: 'demo',
-          method: 'email',
-        });
+        await saveDemoUser({ id: demoIdFor(email), email, name: null, imageUrl: null, provider: 'demo', method: 'email' });
         return;
       }
-      const { error } = await supabaseAuth!.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) throw new Error(translateAuthError(error.message));
+      const { error } = await supabaseAuth!.auth.signInWithPassword({ email, password });
+      if (error) throw fromSupabaseError(error);
     },
     [saveDemoUser],
   );
 
   const signUpWithEmail = useCallback(
-    async (name: string, email: string, password: string) => {
+    async (rawName: string, rawEmail: string, password: string) => {
+      const email = normalizeEmail(rawEmail);
+      const name = rawName.trim().replace(/\s+/g, ' ');
+      if (!isValidEmail(email)) throw authError('invalid_email');
+      // La misma regla que ve el usuario en el formulario, por si alguien la salta.
+      const check = checkPassword(password, { email, name });
+      if (!check.ok) throw authError('weak_password', check.error ?? undefined);
       if (env.isDemo) {
-        await saveDemoUser({
-          id: demoIdFor(email),
-          email: email.trim(),
-          name: name.trim(),
-          imageUrl: null,
-          provider: 'demo',
-          method: 'email',
-        });
+        await saveDemoUser({ id: demoIdFor(email), email, name, imageUrl: null, provider: 'demo', method: 'email' });
         return { needsEmailConfirmation: false };
       }
-      const { data, error } = await supabaseAuth!.auth.signUp({
-        email: email.trim(),
-        password,
-        options: { data: { full_name: name.trim() } },
-      });
-      if (error) throw new Error(translateAuthError(error.message));
+      const { data, error } = await supabaseAuth!.auth.signUp({ email, password, options: { data: { full_name: name } } });
+      if (error) throw fromSupabaseError(error);
       // Si el proyecto exige confirmar el correo, Supabase no devuelve sesión todavía.
       return { needsEmailConfirmation: !data.session };
     },
     [saveDemoUser],
   );
 
-  const signInWithGoogle = useCallback(async () => {
-    if (env.isDemo) {
-      await saveDemoUser({
-        id: 'demo_google',
-        email: 'tendero@gmail.com',
-        name: 'Tendero Demo',
-        imageUrl: null,
-        provider: 'demo',
-        method: 'google',
-      });
-      return;
-    }
-    if (!clerkActions.current) {
-      throw new Error('Falta configurar Clerk (EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY) para entrar con Google.');
-    }
-    await clerkActions.current.startGoogle();
-  }, [saveDemoUser]);
+  const signInWithSocial = useCallback(
+    async (social: SocialProvider) => {
+      if (env.isDemo) {
+        await saveDemoUser({ ...DEMO_SOCIAL[social], imageUrl: null, provider: 'demo', method: social });
+        return;
+      }
+      if (!clerkActions.current) {
+        throw authError('provider_disabled', 'Falta configurar Clerk (EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY) para entrar con Google o Apple.');
+      }
+      await clerkActions.current.startSocial(social);
+    },
+    [saveDemoUser],
+  );
 
   const signOut = useCallback(async () => {
     if (env.isDemo) return saveDemoUser(null);
@@ -208,10 +192,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     status: loading ? 'loading' : user ? 'signedIn' : 'signedOut',
     user,
     isDemo: env.isDemo,
-    googleAvailable: env.isDemo || env.clerkEnabled,
+    socialAvailable: env.isDemo || env.clerkEnabled,
     signInWithEmail,
     signUpWithEmail,
-    signInWithGoogle,
+    signInWithSocial,
     signOut,
   };
 

@@ -3,10 +3,10 @@
 App para tenderos (Expo SDK 58 + React Native + Expo Router): facturas, productos, proveedores e inventario.
 
 - **Correo y contraseña** → Supabase Auth (JWT de Supabase)
-- **Continuar con Google** → Clerk (JWT de sesión de Clerk)
+- **Continuar con Google** y **Continuar con Apple** → Clerk (JWT de sesión de Clerk)
 - **Datos** → Supabase Postgres. Las políticas RLS usan el `sub` del JWT, sea de Supabase o de Clerk, así que cada tendero solo ve lo suyo.
 
-> Una persona que se registra con correo y luego entra con Google (mismo email) queda como **dos cuentas distintas**, porque son dos sistemas de identidad.
+> Una persona que se registra con correo y luego entra con Google o Apple (mismo email) queda como **dos cuentas distintas**, porque son dos sistemas de identidad.
 
 ## Probarla ya (modo demo)
 
@@ -29,7 +29,19 @@ npx expo start          # pulsa w (web), a (Android) o i (iOS) / escanea el QR c
    - En Supabase: *Authentication → Sign In / Providers → Third-Party Auth* → **Add provider → Clerk** con el dominio de tu instancia de Clerk.
    - En Clerk: *Native applications* → añade la redirección `tiendafactus://sso-callback` (y para web `http://localhost:8081/sso-callback`). En Expo Go la redirección es `exp://<IP-de-tu-PC>:<puerto>/--/sso-callback`.
    - Copia la *Publishable key* de Clerk en `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`.
-4. Reinicia con `npx expo start --clear`.
+4. **Clerk (Apple)**
+   - En Clerk: *Configure → SSO connections → Add connection → For all users → Apple* y activa *Enable for sign-up and sign-in*. En la instancia de desarrollo Clerk pone credenciales compartidas: funciona en web, Android y Expo Go (por el navegador) sin cuenta de Apple Developer.
+   - **iPhone con la hoja nativa de Apple (Face ID):** solo en un build propio (`eas build` o `npx expo run:ios`), no en Expo Go. Hace falta una cuenta de Apple Developer y, en Clerk, *Native applications → iOS* con tu **App ID Prefix (Team ID)** y el **Bundle ID** (`com.tiendafactus.app` en `app.json`; cámbialo antes del primer build si usarás otro).
+   - **Producción:** Clerk pide credenciales propias de Apple (Services ID, Team ID, Key ID y la llave privada `.p8`).
+5. Reinicia con `npx expo start --clear`.
+
+## Seguridad del inicio de sesión
+
+- **Contraseñas fuertes al registrarse:** mínimo 8 caracteres, letras y números, que no sea común (`123456…`, `tienda2024`, `colombia`…) ni contenga tu nombre o correo. Hay medidor de seguridad y botón para ver/ocultar. La misma regla se revisa otra vez antes de llamar a Supabase.
+- **Freno a intentos fallidos:** después de 5 contraseñas equivocadas el login se bloquea 30 s en ese dispositivo, y cada fallo extra duplica la espera (máx. 15 min). Sobrevive a recargar la página o cerrar la app. Supabase además limita los intentos en el servidor.
+- **Sesión cifrada en el teléfono:** los tokens de Supabase se guardan cifrados con AES-256-GCM; la llave vive en el Keychain (iPhone) o Keystore (Android). Las sesiones viejas en texto plano se cifran solas. Clerk guarda su sesión en `expo-secure-store`.
+- **Mensajes genéricos:** el login responde "Correo o contraseña incorrectos" sin decir cuál de los dos falló, y los errores internos no se muestran tal cual.
+- **Recomendado en Supabase** (*Authentication → Sign In / Providers → Email*): sube la longitud mínima a 8 con letras y dígitos, y activa *Leaked password protection* (revisa contraseñas filtradas; requiere plan Pro). Así la regla también aplica si alguien llama a la API directamente.
 
 ## Facturar con código de barras
 
@@ -72,6 +84,9 @@ supabase/schema.sql      esquema, RLS y funciones
 - Los precios se guardan **con IVA incluido** (0 %, 5 % o 19 %). La factura separa la base y el IVA.
 - Numerar la factura, calcular totales y descontar stock pasa en una sola transacción SQL. Anular devuelve el stock.
 - Google con Clerk usa el navegador del sistema (`useSSO`), así que funciona en Expo Go. Para el botón nativo de Google haría falta un development build.
+- Apple usa la hoja nativa de iOS en un build propio y el navegador en web, Android y Expo Go.
+- En Expo Go para Android, si cierras la ventana de Google o Apple sin entrar, aparece el inicio de Expo Go: toca *Tienda Factus* en el historial. Pasa porque `expo-web-browser` vuelve abriendo la pantalla principal del paquete, que en Expo Go es el propio Expo Go; en un build propio vuelve directo a la app.
+- La ilustración del login está en [`assets/illustrations/login-tienda.svg`](assets/illustrations/login-tienda.svg) (fuente editable) y se usa como `assets/images/login-tienda.png` (2x).
 - `npx tsc --noEmit` y `npx expo lint` deben pasar antes de subir cambios.
 
 ## Publicar la web en Vercel

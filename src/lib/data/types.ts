@@ -1,12 +1,14 @@
+import type { SignInMethod } from '../auth/types';
+
 export type Profile = {
   id: string;
   email: string | null;
   full_name: string | null;
   /** Foto subida por el usuario (Storage). */
   avatar_url: string | null;
-  /** Foto de la cuenta de Google (Clerk). */
+  /** Foto de la cuenta de Google (Clerk). Apple no comparte foto. */
   provider_avatar_url: string | null;
-  provider: 'email' | 'google';
+  provider: SignInMethod;
   created_at: string;
   updated_at: string;
 };
@@ -15,7 +17,7 @@ export type Profile = {
 export type ProfileSync = {
   email: string | null;
   full_name: string | null;
-  provider: 'email' | 'google';
+  provider: SignInMethod;
   provider_avatar_url: string | null;
 };
 

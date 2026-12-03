@@ -58,7 +58,13 @@ export default function ProfileScreen() {
           label="Correo"
           value={user?.email ?? ''}
           editable={false}
-          hint={user?.method === 'google' ? 'Lo administra tu cuenta de Google.' : 'Es el correo con el que entras.'}
+          hint={
+            user?.method === 'google'
+              ? 'Lo administra tu cuenta de Google.'
+              : user?.method === 'apple'
+                ? 'Lo administra tu cuenta de Apple (puede ser un correo privado de Apple).'
+                : 'Es el correo con el que entras.'
+          }
           style={{ color: colors.muted }}
         />
         {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}

@@ -1,9 +1,9 @@
 import './polyfills';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
+import { authStorage } from './auth/authStorage';
 import { env } from './env';
 
 /**
@@ -27,7 +27,8 @@ function makeAuthClient(): SupabaseClient | null {
   if (env.isDemo) return null;
   const client = createClient(env.supabaseUrl, env.supabaseKey, {
     auth: {
-      storage: AsyncStorage,
+      // En el teléfono, la sesión se guarda cifrada con una llave del almacén seguro del sistema.
+      storage: authStorage,
       autoRefreshToken: true,
       persistSession: true,
       // supabase-js 2.120 ya coordina la renovación del token sin la opción `lock` (está obsoleta).

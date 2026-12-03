@@ -10,7 +10,7 @@ import { Avatar } from './Avatar';
 import { makeStyles, space, type Palette } from './theme';
 import { Badge, notify } from './ui';
 
-const METHOD_LABEL = { email: 'Correo · Supabase', google: 'Google · Clerk' } as const;
+const METHOD_LABEL = { email: 'Correo · Supabase', google: 'Google · Clerk', apple: 'Apple · Clerk' } as const;
 
 /** Tarjeta con la foto y los datos del usuario; tocar la foto permite cambiarla. */
 export function ProfileHeader() {
