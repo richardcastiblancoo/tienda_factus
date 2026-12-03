@@ -1,16 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScannerCamera } from './scanner/ScannerCamera';
+import { ZOOM_STEPS, type ScannerCapabilities } from './scanner/types';
 import { space } from './theme';
-import { Button } from './ui';
-
-/** Códigos de productos (EAN/UPC de supermercado), Code 128/39 y QR. */
-const BARCODE_TYPES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'code93', 'itf14', 'codabar', 'qr'];
+import { Button, type IconName } from './ui';
 
 export type ScanFeedback = { ok: boolean; message: string };
 
@@ -27,6 +26,11 @@ type Props = {
 export function BarcodeScanner({ visible, onClose, onScan, continuous = false, title = 'Escanear código' }: Props) {
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(0);
+  const [cameraIndex, setCameraIndex] = useState(0);
+  const [caps, setCaps] = useState<ScannerCapabilities | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [feedback, setFeedback] = useState<(ScanFeedback & { id: number }) | null>(null);
   const insets = useSafeAreaInsets();
   // Evita leer el mismo código varias veces seguidas mientras sigue frente a la cámara.
@@ -38,8 +42,8 @@ export function BarcodeScanner({ visible, onClose, onScan, continuous = false, t
     return () => clearTimeout(timer);
   }, [feedback]);
 
-  const handleScan = (result: BarcodeScanningResult) => {
-    const code = result.data?.trim();
+  const handleCode = (raw: string) => {
+    const code = raw.trim();
     if (!code) return;
     const now = Date.now();
     if (code === lastScan.current.code && now - lastScan.current.at < 1800) return;
@@ -52,16 +56,27 @@ export function BarcodeScanner({ visible, onClose, onScan, continuous = false, t
       );
     }
     if (!continuous) {
-      onClose();
+      close();
       return;
     }
     if (response) setFeedback({ ...response, id: now });
   };
 
-  const close = () => {
+  const onCapabilities = useCallback((next: ScannerCapabilities) => {
+    setCaps(next);
+    setCameraError(null);
+  }, []);
+
+  function close() {
     setTorch(false);
     lastScan.current = { code: '', at: 0 };
     onClose();
+  }
+
+  const switchCamera = () => {
+    setTorch(false);
+    setCameraError(null);
+    setCameraIndex((i) => i + 1);
   };
 
   let body;
@@ -82,15 +97,34 @@ export function BarcodeScanner({ visible, onClose, onScan, continuous = false, t
         )}
       </View>
     );
+  } else if (cameraError) {
+    body = (
+      <View style={styles.permission}>
+        <Ionicons name="alert-circle-outline" size={44} color="#fff" />
+        <Text style={styles.permissionTitle}>No se pudo usar la cámara</Text>
+        <Text style={styles.permissionText}>{cameraError}</Text>
+        <Button
+          title="Reintentar"
+          icon="refresh"
+          onPress={() => {
+            setCameraError(null);
+            setRetryKey((k) => k + 1);
+          }}
+        />
+      </View>
+    );
   } else {
     body = (
       <>
-        <CameraView
-          style={StyleSheet.absoluteFill}
-          facing="back"
-          enableTorch={torch}
-          barcodeScannerSettings={{ barcodeTypes: BARCODE_TYPES }}
-          onBarcodeScanned={visible ? handleScan : undefined}
+        <ScannerCamera
+          key={retryKey}
+          active={visible}
+          torch={torch}
+          zoomLevel={zoomLevel}
+          cameraIndex={cameraIndex}
+          onCode={handleCode}
+          onCapabilities={onCapabilities}
+          onError={setCameraError}
         />
         <View pointerEvents="none" style={styles.frameWrap}>
           <View style={styles.frame}>
@@ -99,11 +133,13 @@ export function BarcodeScanner({ visible, onClose, onScan, continuous = false, t
             <View style={[styles.corner, styles.bl]} />
             <View style={[styles.corner, styles.br]} />
           </View>
-          <Text style={styles.hint}>Apunta al código de barras del producto</Text>
+          <Text style={styles.hint}>Pon el código dentro del recuadro</Text>
         </View>
       </>
     );
   }
+
+  const showControls = Boolean(permission?.granted && !cameraError);
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close} supportedOrientations={['portrait', 'landscape']}>
@@ -115,18 +151,7 @@ export function BarcodeScanner({ visible, onClose, onScan, continuous = false, t
             <Ionicons name="close" size={24} color="#fff" />
           </Pressable>
           <Text style={styles.title}>{title}</Text>
-          {permission?.granted && Platform.OS !== 'web' ? (
-            <Pressable
-              onPress={() => setTorch((v) => !v)}
-              style={[styles.roundButton, torch && styles.roundButtonOn]}
-              accessibilityRole="button"
-              accessibilityLabel={torch ? 'Apagar linterna' : 'Encender linterna'}
-            >
-              <Ionicons name={torch ? 'flash' : 'flash-outline'} size={22} color={torch ? '#111' : '#fff'} />
-            </Pressable>
-          ) : (
-            <View style={{ width: 44 }} />
-          )}
+          <View style={{ width: 44 }} />
         </View>
 
         <View style={[styles.bottom, { paddingBottom: insets.bottom + space(5) }]}>
@@ -142,8 +167,40 @@ export function BarcodeScanner({ visible, onClose, onScan, continuous = false, t
                 {feedback.message}
               </Text>
             </Animated.View>
-          ) : continuous ? (
-            <Text style={styles.hintBottom}>Escanea varios productos seguidos. Toca la X para terminar.</Text>
+          ) : (
+            <Text style={styles.hintBottom}>
+              Ponlo a unos 15–20 cm y con buena luz. Si se ve borroso, aléjalo un poco y usa Zoom.
+              {continuous ? ' Puedes escanear varios productos seguidos.' : ''}
+            </Text>
+          )}
+
+          {showControls ? (
+            <View style={styles.controls}>
+              {caps?.torch ? (
+                <Control
+                  icon={torch ? 'flash' : 'flash-outline'}
+                  label={torch ? 'Linterna sí' : 'Linterna'}
+                  active={torch}
+                  onPress={() => setTorch((v) => !v)}
+                />
+              ) : null}
+              {caps?.zoom ? (
+                <Control
+                  icon="search-outline"
+                  label={zoomLevel === 0 ? 'Zoom' : `Zoom ${zoomLevel + 1}`}
+                  active={zoomLevel > 0}
+                  onPress={() => setZoomLevel((z) => (z + 1) % ZOOM_STEPS)}
+                />
+              ) : null}
+              {caps && caps.cameras > 1 ? (
+                <Control icon="camera-reverse-outline" label="Cambiar cámara" onPress={switchCamera} />
+              ) : null}
+            </View>
+          ) : null}
+          {Platform.OS === 'web' && caps?.label ? (
+            <Text style={styles.lens} numberOfLines={1}>
+              Cámara: {caps.label}
+            </Text>
           ) : null}
         </View>
       </View>
@@ -151,7 +208,21 @@ export function BarcodeScanner({ visible, onClose, onScan, continuous = false, t
   );
 }
 
-const FRAME_W = 280;
+function Control({ icon, label, active, onPress }: { icon: IconName; label: string; active?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.control, active && styles.controlOn, pressed && { opacity: 0.8 }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      <Ionicons name={icon} size={18} color={active ? '#111' : '#fff'} />
+      <Text style={[styles.controlText, active && { color: '#111' }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const FRAME_W = 290;
 const FRAME_H = 170;
 
 const styles = StyleSheet.create({
@@ -176,7 +247,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  roundButtonOn: { backgroundColor: '#FDE68A' },
   frameWrap: {
     position: 'absolute',
     top: 0,
@@ -203,7 +273,15 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: 'hidden',
   },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: space(4) },
+  bottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    paddingHorizontal: space(4),
+    gap: space(3),
+  },
   feedback: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -214,8 +292,33 @@ const styles = StyleSheet.create({
     maxWidth: 460,
   },
   feedbackText: { color: '#fff', fontSize: 15, fontWeight: '700', flexShrink: 1 },
-  hintBottom: { color: 'rgba(255,255,255,0.85)', fontSize: 14, textAlign: 'center' },
+  hintBottom: {
+    color: 'rgba(255,255,255,0.9)',
+    fontSize: 14,
+    textAlign: 'center',
+    maxWidth: 460,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    paddingHorizontal: space(3),
+    paddingVertical: space(2),
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  controls: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(2) },
+  control: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(1.5),
+    paddingHorizontal: space(4),
+    paddingVertical: space(2.5),
+    borderRadius: 999,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
+  },
+  controlOn: { backgroundColor: '#FDE68A', borderColor: '#FDE68A' },
+  controlText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  lens: { color: 'rgba(255,255,255,0.65)', fontSize: 12, maxWidth: 460 },
   permission: { alignItems: 'center', gap: space(3), padding: space(8), maxWidth: 360 },
-  permissionTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  permissionTitle: { color: '#fff', fontSize: 20, fontWeight: '800', textAlign: 'center' },
   permissionText: { color: 'rgba(255,255,255,0.8)', fontSize: 15, textAlign: 'center' },
 });
